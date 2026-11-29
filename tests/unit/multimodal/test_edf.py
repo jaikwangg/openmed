@@ -7,7 +7,12 @@ from dataclasses import replace
 import pytest
 
 from openmed.multimodal.edf import EDF_NOTICE, EdfError, EdfLimits, read_edf
-from tests.fixtures.multimodal.edf import replace_field, synthetic_edf
+from tests.fixtures.multimodal.edf import (
+    SLEEP_EDF_STAGES,
+    replace_field,
+    synthetic_edf,
+    synthetic_hypnogram_edf,
+)
 
 
 @pytest.mark.parametrize("kind", ["EDF", "EDF+C", "EDF+D"])
@@ -369,4 +374,76 @@ def test_non_header_free_text_is_withheld_and_bad_stream_contract_is_safe():
 
     with pytest.raises(EdfError, match="^edf_stream_read_error$") as caught:
         read_edf(BadStream())
+    assert caught.value.__context__ is None
+
+
+def _hypnogram_output(result):
+    return (
+        repr(result)
+        + json.dumps(result.report())
+        + "".join(repr(annotation) for annotation in result.annotations)
+    )
+
+
+def test_five_stage_hypnogram_counts_and_onsets_without_stage_text():
+    source = synthetic_hypnogram_edf(("W", "1", "2", "3", "R"))
+    for code in ("W", "1", "2", "3", "R"):
+        assert SLEEP_EDF_STAGES[code].encode() in source
+    result = read_edf(source)
+    assert result.format == "EDF+C"
+    assert result.signals == ()
+    assert result.record_onsets_seconds == (0,)
+    assert result.record_duration_seconds == 150
+    assert result.window_end_seconds == 150
+    assert [
+        (a.record_index, a.onset_seconds, a.duration_seconds, a.count)
+        for a in result.annotations
+    ] == [
+        (0, 0, 30, 1),
+        (0, 30, 30, 1),
+        (0, 60, 30, 1),
+        (0, 90, 30, 1),
+        (0, 120, 30, 1),
+    ]
+    assert result.report()["annotation_count"] == 5
+    output = _hypnogram_output(result)
+    for text in ("Sleep", "stage", *SLEEP_EDF_STAGES.values()):
+        assert text not in output
+
+
+def test_hypnogram_stage_runs_epoch_length_and_window():
+    stages = ("W", "W", "1", "2", "2", "2", "3", "4", "R", "R", "?", "M", "W")
+    result = read_edf(synthetic_hypnogram_edf(stages, epoch_seconds=20))
+    assert [(a.onset_seconds, a.duration_seconds) for a in result.annotations] == [
+        (0, 40),
+        (40, 20),
+        (60, 60),
+        (120, 20),
+        (140, 20),
+        (160, 40),
+        (200, 20),
+        (220, 20),
+        (240, 20),
+    ]
+    assert result.report()["annotation_count"] == 9
+    assert result.window_end_seconds == 260
+    output = _hypnogram_output(result)
+    for text in ("Sleep", "Movement", *SLEEP_EDF_STAGES.values()):
+        assert text not in output
+    window = read_edf(
+        synthetic_hypnogram_edf(stages, epoch_seconds=20),
+        start_seconds=50,
+        end_seconds=130,
+    )
+    assert [a.onset_seconds for a in window.annotations] == [40, 60, 120]
+    assert window.report()["annotation_count"] == 3
+
+
+def test_hypnogram_malformed_stage_text_fails_without_reflecting_it():
+    source = synthetic_hypnogram_edf(("W", "R"))
+    bad = source.replace(b"Sleep stage R", b"Sleep stage \xff")
+    assert bad != source
+    with pytest.raises(EdfError, match="^edf_annotation_invalid$") as caught:
+        read_edf(bad)
+    assert "Sleep" not in str(caught.value)
     assert caught.value.__context__ is None

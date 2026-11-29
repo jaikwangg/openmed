@@ -100,3 +100,72 @@ def replace_field(payload, start, size, text):
     raw = text if isinstance(text, bytes) else str(text).encode("ascii")
     assert len(raw) <= size
     return payload[:start] + raw.ljust(size, b" ") + payload[start + size :]
+
+
+SLEEP_EDF_STAGES = {
+    "W": "Sleep stage W",
+    "1": "Sleep stage 1",
+    "2": "Sleep stage 2",
+    "3": "Sleep stage 3",
+    "4": "Sleep stage 4",
+    "R": "Sleep stage R",
+    "?": "Sleep stage ?",
+    "M": "Movement time",
+}
+
+
+def synthetic_hypnogram_edf(stages, epoch_seconds=30):
+    """Annotation-only EDF+C hypnogram with one Sleep-EDF TAL per stage run.
+
+    ``stages`` holds one ``SLEEP_EDF_STAGES`` key per epoch. Consecutive equal
+    stages become a single annotation whose onset and duration are whole epochs,
+    and the single data record spans the whole night.
+    """
+    assert stages and type(epoch_seconds) is int and epoch_seconds > 0
+    runs = []
+    for stage in stages:
+        if runs and runs[-1][0] == stage:
+            runs[-1][1] += 1
+        else:
+            runs.append([stage, 1])
+    tals = [b"+0\x14\x14\x00"]
+    epoch = 0
+    for stage, length in runs:
+        tals.append(
+            f"+{epoch * epoch_seconds}\x15{length * epoch_seconds}\x14"
+            f"{SLEEP_EDF_STAGES[stage]}\x14\x00".encode("ascii")
+        )
+        epoch += length
+    payload = b"".join(tals)
+    payload = payload.ljust(len(payload) + len(payload) % 2, b"\x00")
+
+    def field(value, width):
+        encoded = str(value).encode("ascii")
+        assert len(encoded) <= width
+        return encoded.ljust(width, b" ")
+
+    fixed = (
+        ("0", 8),
+        ("SYNTHETIC_PATIENT", 80),
+        ("SYNTHETIC_RECORDING", 80),
+        ("09.10.26", 8),
+        ("12.34.56", 8),
+        (512, 8),
+        ("EDF+C", 44),
+        (1, 8),
+        (epoch * epoch_seconds, 8),
+        (1, 4),
+    )
+    channel = (
+        ("EDF Annotations", 16),
+        ("", 80),
+        ("", 8),
+        (-1, 8),
+        (1, 8),
+        (-32768, 8),
+        (32767, 8),
+        ("", 80),
+        (len(payload) // 2, 8),
+        ("", 32),
+    )
+    return b"".join(field(value, width) for value, width in fixed + channel) + payload
