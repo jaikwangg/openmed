@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add synthetic Spark NLP annotation offset fixtures covering ASCII,
+  accented Latin, CJK, emoji before and after an entity and combining marks,
+  with a Spark-free test that recomputes every row's UTF-16 `begin` and
+  inclusive `end` and a README describing the convention (#4981).
 - Add synthetic cross-runtime date-shift vectors for the patient-keyed and
   seeded offset helpers, covering non-ASCII patient keys, raw-byte secrets,
   seeds beyond 64 bits, and leap-day, month-end and year-boundary shifted

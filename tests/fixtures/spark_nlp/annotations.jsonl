@@ -1,0 +1,13 @@
+{"case_id":"ascii-mid","case":"ascii","synthetic":true,"text":"Patient started metformin 500 mg daily.","entity":"metformin","label":"DRUG","start":16,"end":25,"spark_begin":16,"spark_end":24}
+{"case_id":"ascii-start","case":"ascii","synthetic":true,"text":"Aspirin was held before the procedure.","entity":"Aspirin","label":"DRUG","start":0,"end":7,"spark_begin":0,"spark_end":6}
+{"case_id":"ascii-end","case":"ascii","synthetic":true,"text":"Allergy recorded to penicillin","entity":"penicillin","label":"DRUG","start":20,"end":30,"spark_begin":20,"spark_end":29}
+{"case_id":"latin-accented","case":"accented_latin","synthetic":true,"text":"Le patient a reçu du paracétamol hier soir.","entity":"paracétamol","label":"DRUG","start":21,"end":32,"spark_begin":21,"spark_end":31}
+{"case_id":"latin-accented-before","case":"accented_latin","synthetic":true,"text":"Señora con diabetes tipo 2 en control.","entity":"diabetes","label":"PROBLEM","start":11,"end":19,"spark_begin":11,"spark_end":18}
+{"case_id":"cjk-bmp","case":"cjk","synthetic":true,"text":"患者は糖尿病の既往がある。","entity":"糖尿病","label":"PROBLEM","start":3,"end":6,"spark_begin":3,"spark_end":5}
+{"case_id":"cjk-astral-before","case":"cjk","synthetic":true,"text":"𩸽を食べた後に蕁麻疹が出た。","entity":"蕁麻疹","label":"PROBLEM","start":7,"end":10,"spark_begin":8,"spark_end":10}
+{"case_id":"emoji-before","case":"emoji_before","synthetic":true,"text":"🩺 BP check showed hypertension today.","entity":"hypertension","label":"PROBLEM","start":18,"end":30,"spark_begin":19,"spark_end":30}
+{"case_id":"emoji-zwj-before","case":"emoji_before","synthetic":true,"text":"👩‍⚕️ reviewed the asthma action plan.","entity":"asthma","label":"PROBLEM","start":18,"end":24,"spark_begin":19,"spark_end":24}
+{"case_id":"emoji-after","case":"emoji_after","synthetic":true,"text":"Rash cleared on cetirizine 👍 per follow-up.","entity":"cetirizine","label":"DRUG","start":16,"end":26,"spark_begin":16,"spark_end":25}
+{"case_id":"emoji-adjacent","case":"emoji_after","synthetic":true,"text":"Fever and cough🤒 since Monday.","entity":"cough","label":"PROBLEM","start":10,"end":15,"spark_begin":10,"spark_end":14}
+{"case_id":"combining-inside","case":"combining_mark","synthetic":true,"text":"Traitement par paracétamol prescrit.","entity":"paracétamol","label":"DRUG","start":15,"end":27,"spark_begin":15,"spark_end":26}
+{"case_id":"combining-before","case":"combining_mark","synthetic":true,"text":"Résumé: ibuprofen stopped.","entity":"ibuprofen","label":"DRUG","start":10,"end":19,"spark_begin":10,"spark_end":18}
