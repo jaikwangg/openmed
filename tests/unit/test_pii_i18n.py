@@ -3051,6 +3051,16 @@ class TestLanguagePIIPatterns:
             matched = any(re.search(p.pattern, text, p.flags) for p in patterns)
             assert matched, f"Malay address pattern should match '{text}'"
 
+    def test_malay_postcode_pattern(self):
+        patterns = [
+            p for p in LANGUAGE_PII_PATTERNS["ms"] if p.entity_type == "postcode"
+        ]
+        poskod = [p for p in patterns if "poskod" in p.context_words]
+        assert poskod, "Malay pack should ship a postcode pattern with Malay context"
+        text = "Poskod 50450"
+        matched = any(re.search(p.pattern, text, p.flags) for p in poskod)
+        assert matched, "Malay postcode pattern should match"
+
     def test_tagalog_date_month_name(self):
         patterns = [p for p in LANGUAGE_PII_PATTERNS["tl"] if p.entity_type == "date"]
         text = "17 Agosto 1985"
@@ -3089,6 +3099,30 @@ class TestLanguagePIIPatterns:
         for text in texts:
             matched = any(re.search(p.pattern, text, p.flags) for p in patterns)
             assert matched, f"Tagalog address pattern should match '{text}'"
+
+    def test_tagalog_four_digit_zip_code_pattern(self):
+        patterns = [
+            p for p in LANGUAGE_PII_PATTERNS["tl"] if p.entity_type == "postcode"
+        ]
+        for text in ["Quezon City 1101.", "ZIP code 1226", "(1101)"]:
+            matched = any(re.search(p.pattern, text, p.flags) for p in patterns)
+            assert matched, f"Tagalog postcode pattern should match '{text}'"
+
+    def test_tagalog_zip_code_pattern_skips_dates_and_id_groups(self):
+        patterns = [
+            p for p in LANGUAGE_PII_PATTERNS["tl"] if p.entity_type == "postcode"
+        ]
+        for text in [
+            "17/08/1985",
+            "1234-5678-9012",
+            "1234 5678 9012",
+            "98-765432109-8",
+            "+63 917 123 4567",
+            "10:30",
+            "abc1234",
+        ]:
+            matched = any(re.search(p.pattern, text, p.flags) for p in patterns)
+            assert not matched, f"Tagalog postcode pattern must not match '{text}'"
 
     def test_danish_date_month_name(self):
         patterns = [p for p in LANGUAGE_PII_PATTERNS["da"] if p.entity_type == "date"]
@@ -4357,6 +4391,7 @@ class TestMalayLocaleAndFixture:
             ("PHONE", 45, 60, "+60 12-345 6789"),
             ("ID_NUM", 68, 82, "850817-14-5678"),
             ("STREET_ADDRESS", 91, 107, "Jalan Merdeka 10"),
+            ("ZIPCODE", 109, 114, "50450"),
         }
         actual = {
             (span["label"], span["start"], span["end"], span["text"])
@@ -4399,6 +4434,7 @@ class TestTagalogLocaleAndFixture:
             ("ID_NUM", 77, 91, "1234-5678-9012"),
             ("ID_NUM", 104, 118, "98-765432109-8"),
             ("STREET_ADDRESS", 128, 145, "Barangay Maligaya"),
+            ("ZIPCODE", 159, 163, "1101"),
         }
         actual = {
             (span["label"], span["start"], span["end"], span["text"])

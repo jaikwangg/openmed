@@ -10734,6 +10734,20 @@ _MALAY_PII_PATTERNS: List[PIIPattern] = [
         context_boost=0.25,
         flags=re.IGNORECASE,
     ),
+    PIIPattern(
+        r"\b\d{5}\b",
+        "postcode",
+        priority=6,
+        base_score=0.3,
+        context_words=[
+            "poskod",
+            "alamat",
+            "tinggal",
+            "kediaman",
+        ],
+        context_boost=0.5,
+        flags=re.IGNORECASE,
+    ),
 ]
 
 
@@ -10846,6 +10860,26 @@ _TAGALOG_PII_PATTERNS: List[PIIPattern] = [
         ],
         context_boost=0.25,
         flags=re.IGNORECASE,
+    ),
+    # Philippine ZIP codes are four digits, which the shared five-digit
+    # postcode pattern cannot match. The lookarounds keep date parts
+    # (17/08/1985) and grouped PhilSys/PhilHealth digits from matching.
+    PIIPattern(
+        r"(?<![\w/.:-])(?<!\d[\s-])\d{4}(?![\w/:-]|[\s.-]\d)",
+        "postcode",
+        priority=7,
+        base_score=0.25,
+        context_words=[
+            "zip code",
+            "zipcode",
+            "zip",
+            "postal code",
+            "kodigo postal",
+            "tirahan",
+            "address",
+        ],
+        context_boost=0.55,
+        safety_sweep_requires_context=True,
     ),
 ]
 

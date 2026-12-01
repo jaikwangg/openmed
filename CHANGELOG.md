@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Detect Malay postcodes next to `poskod`/`alamat` and four-digit Philippine
+  ZIP codes in the Tagalog pack, and backfill a `ZIPCODE` span in the Malay
+  and Tagalog i18n golden fixtures, so `ko`, `ms` and `tl` now meet the
+  five-families fixture check with no legacy exemption (#4974).
 - Add synthetic cross-runtime date-shift vectors for the patient-keyed and
   seeded offset helpers, covering non-ASCII patient keys, raw-byte secrets,
   seeds beyond 64 bits, and leap-day, month-end and year-boundary shifted
