@@ -99,6 +99,20 @@ Reports contain controlled counts/statuses and the notice, omitting samples,
 labels, absolute dates and annotation text. Error messages contain only reason
 codes; underlying stream messages and Python exception chains are withheld.
 
+## Runnable example
+
+[`examples/multimodal/waveform_reports.py`](https://github.com/maziyarpanahi/openmed/blob/master/examples/multimodal/waveform_reports.py)
+builds tiny synthetic EDF+, WFDB and aECG inputs in memory, each seeded with
+identifying-looking header and annotation text, and prints every reader's
+`report()` as JSON. The output holds only counts, statuses, codes, the aECG
+source digest and the non-diagnostic notices. It also shows that
+`reviewed(confirmed=False)` fails with `edf_review_required` while
+`reviewed(confirmed=True)` clears `review_required`. No file is read or written.
+
+```bash
+.venv/bin/python examples/multimodal/waveform_reports.py
+```
+
 ## Bounds and streams
 
 Default budgets are 64 MiB input, 64 signals, 100,000 records, 1 MiB per record,
