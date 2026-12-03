@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add a BC4CHEMD (BioCreative IV CHEMDNER) source to the biomedical NER suite:
+  its chemical mention classes map to `MEDICATION`, and a license record keeps
+  corpus rows out of the repository. The corpus is published only as a loading
+  script, so a local export directory now also needs a `bc4chemd.*` file
+  unless `corpora=` leaves it out (#4971).
 - Add synthetic cross-runtime date-shift vectors for the patient-keyed and
   seeded offset helpers, covering non-ASCII patient keys, raw-byte secrets,
   seeds beyond 64 bits, and leap-day, month-end and year-boundary shifted
