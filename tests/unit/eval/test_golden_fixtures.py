@@ -1659,7 +1659,7 @@ def test_danish_i18n_jsonl_fixture_offsets_and_cpr():
         if line.strip()
     ]
 
-    assert len(rows) == 1
+    assert len(rows) == 3
     fixture = GoldenFixture.from_mapping(rows[0])
     assert fixture.language == "da"
 
@@ -1692,38 +1692,39 @@ def test_danish_i18n_jsonl_fixture_deidentifies_with_no_leakage_offline():
         if line.strip()
     ]
 
-    assert len(rows) == 1
-    fixture = GoldenFixture.from_mapping(rows[0])
-    empty_result = PredictionResult(
-        text=fixture.text,
-        entities=[],
-        model_name="offline-safety-sweep",
-        timestamp="2026-07-03T00:00:00Z",
-        metadata={},
-    )
+    assert len(rows) == 3
+    for row in rows:
+        fixture = GoldenFixture.from_mapping(row)
+        empty_result = PredictionResult(
+            text=fixture.text,
+            entities=[],
+            model_name="offline-safety-sweep",
+            timestamp="2026-07-03T00:00:00Z",
+            metadata={},
+        )
 
-    swept_result, added_count = _apply_safety_sweep_to_result(
-        fixture.text,
-        empty_result,
-        lang=fixture.language,
-    )
-    result = _build_deidentification_result(
-        fixture.text,
-        swept_result,
-        effective_method="mask",
-        keep_year=False,
-        date_shift_days=None,
-        keep_mapping=False,
-        lang=fixture.language,
-        consistent=False,
-        seed=None,
-        locale=None,
-        use_safety_sweep=True,
-    )
+        swept_result, added_count = _apply_safety_sweep_to_result(
+            fixture.text,
+            empty_result,
+            lang=fixture.language,
+        )
+        result = _build_deidentification_result(
+            fixture.text,
+            swept_result,
+            effective_method="mask",
+            keep_year=False,
+            date_shift_days=None,
+            keep_mapping=False,
+            lang=fixture.language,
+            consistent=False,
+            seed=None,
+            locale=None,
+            use_safety_sweep=True,
+        )
 
-    assert added_count == len(fixture.gold_spans)
-    for span in fixture.gold_spans:
-        assert span.text not in result.deidentified_text
+        assert added_count == len(fixture.gold_spans)
+        for span in fixture.gold_spans:
+            assert span.text not in result.deidentified_text
 
 
 def test_nested_overlap_fixture_asserts_resolution_not_just_detection():

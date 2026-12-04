@@ -48,6 +48,9 @@ _REQUIRED_LABELS = frozenset(_LABEL_TO_ENTITY_TYPE)
 _OM_100_LANGUAGES = frozenset(
     {"ar", "de", "es", "fr", "hi", "it", "ja", "nl", "pt", "te", "tr"}
 )
+# Packs later backfilled to the same 3-5 note floor so the per-language
+# PHI-recall benchmark can report them (#4975).
+_BACKFILLED_NOTE_FLOOR_LANGUAGES = frozenset({"da", "no", "sv"})
 _MIN_NOTES_PER_LANGUAGE = 3
 _MAX_NOTES_PER_LANGUAGE = 5
 
@@ -111,7 +114,11 @@ def test_i18n_fixture_directory_is_non_empty():
 
 @pytest.mark.parametrize(
     "path",
-    [path for path in _fixture_paths() if path.stem in _OM_100_LANGUAGES],
+    [
+        path
+        for path in _fixture_paths()
+        if path.stem in _OM_100_LANGUAGES | _BACKFILLED_NOTE_FLOOR_LANGUAGES
+    ],
     ids=lambda p: p.stem,
 )
 def test_om_100_languages_have_three_to_five_notes(path: Path):

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Expand the Danish, Norwegian and Swedish i18n golden fixtures from one
+  synthetic note to three each (native-month dates, domestic and `+CC` phones,
+  checksum-valid synthetic national IDs, invented street addresses and
+  postcodes), hold `da`, `no` and `sv` to the 3-5 note floor, and refresh the
+  GLiNER2 language-decision report for the 24 new samples (#4975).
 - Add synthetic cross-runtime date-shift vectors for the patient-keyed and
   seeded offset helpers, covering non-ASCII patient keys, raw-byte secrets,
   seeds beyond 64 bits, and leap-day, month-end and year-boundary shifted
