@@ -1,0 +1,35 @@
+{
+  "header": {
+    "name": "bench_corpus_v1",
+    "version": 1,
+    "note": "Wholly synthetic text written for timing the pure-Python offset and decoding helpers. It names no real person, place, date or identifier and contains no patient information.",
+    "consumer": "scripts/native/bench_reference.py"
+  },
+  "samples": [
+    {
+      "id": "latin",
+      "script": "Latin",
+      "text": "Synthetic follow-up note: the café visit was routine, the naïve résumé of symptoms was brief, and the ﬁnal plan is rest, fluids and a review in two weeks."
+    },
+    {
+      "id": "cjk",
+      "script": "CJK",
+      "text": "合成病历：患者今日复诊，咳嗽减轻，体温正常。合成カルテ：経過は良好です。합성 기록: 상태가 안정적입니다。"
+    },
+    {
+      "id": "devanagari",
+      "script": "Devanagari",
+      "text": "संश्लेषित नोट: रोगी आज जाँच के लिए आया, बुख़ार कम है और अगली समीक्षा दो सप्ताह में होगी।"
+    },
+    {
+      "id": "arabic",
+      "script": "Arabic",
+      "text": "ملاحظة اصطناعية: حضر المريض للمراجعة اليوم، والسعال أخف، وتُجرى المراجعة التالية بعد أسبوعين."
+    },
+    {
+      "id": "emoji",
+      "script": "Emoji",
+      "text": "Synthetic check-in 👋🏽 mood 🙂 sleep 😴 family 👨‍👩‍👧 flag 🇳🇿 keycap 1️⃣ heart ❤️ done ✅"
+    }
+  ]
+}

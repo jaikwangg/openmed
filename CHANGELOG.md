@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `scripts/native/bench_reference.py`, which times `snap_span_to_graphemes`,
+  `iter_grapheme_clusters`, `viterbi_decode` and
+  `normalize_unicode_with_offsets` with `timeit` over the synthetic
+  multilingual corpus `tests/fixtures/native/bench_corpus_v1.json` and prints a
+  JSON summary of per-pass medians, as an offline baseline for the native core.
+  It gates nothing, and its smoke test checks structure only (#4876).
 - Add synthetic cross-runtime date-shift vectors for the patient-keyed and
   seeded offset helpers, covering non-ASCII patient keys, raw-byte secrets,
   seeds beyond 64 bits, and leap-day, month-end and year-boundary shifted
