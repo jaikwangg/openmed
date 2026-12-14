@@ -385,6 +385,7 @@ nav:
       - Document Adapter Provenance: document-adapter-provenance.md
       - Chat Message Schema: reference/chat-schema.md
       - Training Schema Registry: reference/training-schemas.md
+      - Site Readiness Checklist: training/site-readiness-checklist.md
       - Private Learning:
           - Private Learning Overview: private-learning/index.md
           - Private-Learning Stability: training/private-learning-stability.md

@@ -451,6 +451,7 @@ classification:
     - document-adapter-provenance.md
     - reference/chat-schema.md
     - reference/training-schemas.md
+    - training/site-readiness-checklist.md
     - private-learning/index.md
     - training/private-learning-stability.md
     - training/federated-round-lifecycle.md
