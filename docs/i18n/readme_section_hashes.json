@@ -42,15 +42,15 @@
         },
         {
           "source_heading": "On-device on Apple: Swift, MLX & iOS",
-          "source_sha256": "fa7b077a7af4565c8e8afcf65d06cae21556e884689790686fd41de680c28c28",
+          "source_sha256": "ee839cde1dc68dd496a4f9c1480f3f53a5b6d6d01c2617fd2e498f8d5e5f2ef0",
           "translation_heading": "Apple डिवाइस पर: Swift, MLX और iOS",
-          "translation_sha256": "dc18b500c5f071859e74485f07305b82ad61846aea62ab8256bc4111d3065abc"
+          "translation_sha256": "07f89f862c57541a74ad790b3794c60071178cd7caf5682865da12725547e9f9"
         },
         {
           "source_heading": "On-device on Android — Kotlin & ONNX Runtime Mobile",
-          "source_sha256": "692e59803be9cb4ce013b72a505f021e950e4c91723337ef9f26c35a0c8d9a21",
+          "source_sha256": "23c75a96767f465d5f91723fae4ef95e92ebab95ec9c9b5ad2670782966e08a8",
           "translation_heading": "Android डिवाइस पर — Kotlin और ONNX Runtime Mobile",
-          "translation_sha256": "62e5d55586f7310540cf66a8ad4c8b185d2278ec25ea6565c2fe081284778370"
+          "translation_sha256": "a72cd2e24f1d0430519936fa713342fff4c1f23c5d38b6cc021fb18adc1b9bdb"
         },
         {
           "source_heading": "How it works",
@@ -96,9 +96,9 @@
         },
         {
           "source_heading": "Documentation",
-          "source_sha256": "40d6027a164bdbae2b8d720ffce6659b0258ae00b64510284d5008c77953fe7f",
+          "source_sha256": "4fd4c15972d1d75c9087592c00875c33653598e6769a885761da9d2dbf997020",
           "translation_heading": "दस्तावेज़ीकरण",
-          "translation_sha256": "611205077173d85586807e06a3e3949b6b43e46321d453631d937cdfda82f28f"
+          "translation_sha256": "665a8e8662ba417ad7d01ac7bd66257f0413acdfa4d2209c354800cbb15ff118"
         },
         {
           "source_heading": "Meet the mascot",
@@ -138,9 +138,9 @@
         },
         {
           "source_heading": "Star History",
-          "source_sha256": "648d4c1b41a1567c22dbf2f065a71a5dc0bea4bd024d2743716163d3587bc224",
+          "source_sha256": "c0033210ae70348229bd9e10dabc6abdbc20759382db3ad45a501caaefed1f8d",
           "translation_heading": "स्टार इतिहास",
-          "translation_sha256": "b8d368e2b4cbc2ea853129e94922cd1ecde4b29a71a7440e113c0af5e7d4710b"
+          "translation_sha256": "308f9edfbe7b5c2629ae19ee68e6d70a940c29ca010ca0a22da6240f5b16eee9"
         }
       ]
     },
@@ -184,15 +184,15 @@
         },
         {
           "source_heading": "On-device on Apple: Swift, MLX & iOS",
-          "source_sha256": "fa7b077a7af4565c8e8afcf65d06cae21556e884689790686fd41de680c28c28",
+          "source_sha256": "ee839cde1dc68dd496a4f9c1480f3f53a5b6d6d01c2617fd2e498f8d5e5f2ef0",
           "translation_heading": "Kwenye kifaa cha Apple: Swift, MLX na iOS",
-          "translation_sha256": "6159f6f771fe690a037c7290aa20b43aefa9dd59c89a2e76fcc4b110c6c2ab9b"
+          "translation_sha256": "e0f7a248b319df7c4f195c3b787f1962b5406f635ece0abf75ad4543efcce273"
         },
         {
           "source_heading": "On-device on Android — Kotlin & ONNX Runtime Mobile",
-          "source_sha256": "692e59803be9cb4ce013b72a505f021e950e4c91723337ef9f26c35a0c8d9a21",
+          "source_sha256": "23c75a96767f465d5f91723fae4ef95e92ebab95ec9c9b5ad2670782966e08a8",
           "translation_heading": "Kwenye kifaa cha Android — Kotlin na ONNX Runtime Mobile",
-          "translation_sha256": "283ec60af73cb2a17944b41db510332797055b25755a15f8c59dc36b234e62af"
+          "translation_sha256": "03fdedfa786e39c284d32a199b7489ad1aec0900fc76d9c4d774ce5946c1e2e8"
         },
         {
           "source_heading": "How it works",
@@ -238,9 +238,9 @@
         },
         {
           "source_heading": "Documentation",
-          "source_sha256": "40d6027a164bdbae2b8d720ffce6659b0258ae00b64510284d5008c77953fe7f",
+          "source_sha256": "4fd4c15972d1d75c9087592c00875c33653598e6769a885761da9d2dbf997020",
           "translation_heading": "Nyaraka",
-          "translation_sha256": "dbe18bf72746a3dd3ab710f58ab7f075986451b8ac4009cc6bbca134a32bd668"
+          "translation_sha256": "dc6f52fb26962ba8ab32d67fb9f8ec1012ea42ff19c573d67e0aa9ad2be5cce3"
         },
         {
           "source_heading": "Meet the mascot",
@@ -280,9 +280,9 @@
         },
         {
           "source_heading": "Star History",
-          "source_sha256": "648d4c1b41a1567c22dbf2f065a71a5dc0bea4bd024d2743716163d3587bc224",
+          "source_sha256": "c0033210ae70348229bd9e10dabc6abdbc20759382db3ad45a501caaefed1f8d",
           "translation_heading": "Historia ya nyota",
-          "translation_sha256": "124a32b0e822b84e9c63347cdc6afcf6923e4513ed3a4747a3fff742e310c694"
+          "translation_sha256": "b59a4c834f1e8a0c80f3ebf3a8409b7400492fe3a1111ecb34abb876aad4785b"
         }
       ]
     },
@@ -326,15 +326,15 @@
         },
         {
           "source_heading": "On-device on Apple: Swift, MLX & iOS",
-          "source_sha256": "fa7b077a7af4565c8e8afcf65d06cae21556e884689790686fd41de680c28c28",
+          "source_sha256": "ee839cde1dc68dd496a4f9c1480f3f53a5b6d6d01c2617fd2e498f8d5e5f2ef0",
           "translation_heading": "在 Apple 设备上本地运行：Swift、MLX 与 iOS",
-          "translation_sha256": "0ef59e88bef84fa6d054d768555b0a900a6cfb9abf38c60e1d438c4f86081b00"
+          "translation_sha256": "9938728606b4a8be8578d14598364c8e0a90d3b48a0c2b5fd627828df6c203bc"
         },
         {
           "source_heading": "On-device on Android — Kotlin & ONNX Runtime Mobile",
-          "source_sha256": "692e59803be9cb4ce013b72a505f021e950e4c91723337ef9f26c35a0c8d9a21",
+          "source_sha256": "23c75a96767f465d5f91723fae4ef95e92ebab95ec9c9b5ad2670782966e08a8",
           "translation_heading": "在 Android 设备上本地运行：Kotlin 与 ONNX Runtime Mobile",
-          "translation_sha256": "7685d450484dcccd01ec894d02c0614b559f7a5e1abadb1bbf48bd18b2757cbb"
+          "translation_sha256": "a3f439b882e3b2c9a94a958ecfe255268365e5a7adff18abbbf8cd8c600304c2"
         },
         {
           "source_heading": "How it works",
@@ -380,9 +380,9 @@
         },
         {
           "source_heading": "Documentation",
-          "source_sha256": "40d6027a164bdbae2b8d720ffce6659b0258ae00b64510284d5008c77953fe7f",
+          "source_sha256": "4fd4c15972d1d75c9087592c00875c33653598e6769a885761da9d2dbf997020",
           "translation_heading": "文档",
-          "translation_sha256": "69a0fb4125f539a7e3c2a0cd5bd59a8c1ad5c46ea476ce3905e197483b31829c"
+          "translation_sha256": "e1591c2a3810b796604a1baefc3b5b2d1d2121a7cf892c3de54a93c4b57d3c89"
         },
         {
           "source_heading": "Meet the mascot",
@@ -422,9 +422,9 @@
         },
         {
           "source_heading": "Star History",
-          "source_sha256": "648d4c1b41a1567c22dbf2f065a71a5dc0bea4bd024d2743716163d3587bc224",
+          "source_sha256": "c0033210ae70348229bd9e10dabc6abdbc20759382db3ad45a501caaefed1f8d",
           "translation_heading": "Star 历史",
-          "translation_sha256": "72707d1336f77ed64579c7c3577ae7fbe6f2e7af7871e0d4fa019ecf2a3b515b"
+          "translation_sha256": "0c5d01fe95e3e3fc3a86b61bd4220a6df9e8c2bd9d5301601c705f04477914c7"
         }
       ]
     }
