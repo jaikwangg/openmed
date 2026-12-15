@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add a vocabulary license page (`docs/clinical/vocabulary-licenses.md`) that
+  lists the publisher, terms page, data source and reading module for
+  ICD-10-CM, ICD-11, LOINC, RxNorm, HPO, OncoTree, OMOP Athena, SNOMED CT,
+  UMLS and CPT, states the RxNorm `SAB` caveat and the LOINC notice and
+  no-alteration rule, and walks through the bring-your-own-license flow. It is
+  in the docs navigation and linked from the grounding guide (#4659).
 - Draft multilingual lexical injection cue packs for Spanish, French, German,
   Portuguese, Chinese and Hindi, with offset-only findings, synthetic coverage
   budgets and explicit pending fluent contributor review (#3782).

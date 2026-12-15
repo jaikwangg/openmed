@@ -215,6 +215,7 @@ nav:
               - Point-in-Time Longitudinal Journey: clinical/longitudinal-journey.md
               - Clinical Context & Extraction Depth: clinical/context-and-extraction.md
               - Concept Grounding & Interoperability Export: clinical/concept-grounding.md
+              - Vocabulary Licenses: clinical/vocabulary-licenses.md
               - Clinical Data-quality Profiler: clinical/data-quality-profiler.md
               - FHIR ValueSet and ECL Expansion: clinical/valueset-ecl-expansion.md
               - ICD-10-CM and SNOMED CT Crosswalks: clinical/code-crosswalk.md

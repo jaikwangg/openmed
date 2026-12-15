@@ -152,3 +152,7 @@ any network operation. Pass a caller-owned bridge through
 `terminology_bridge=` (or the `restricted_endpoint=` alias). License
 credentials belong to that endpoint and are never accepted by the REST or CLI
 payloads.
+
+[Vocabulary licenses](clinical/vocabulary-licenses.md) lists the publisher and
+terms of every vocabulary OpenMed reads, and walks through the
+bring-your-own-license flow for UMLS, SNOMED CT and CPT.

@@ -288,6 +288,7 @@ classification:
     - clinical/longitudinal-journey.md
     - clinical/context-and-extraction.md
     - clinical/concept-grounding.md
+    - clinical/vocabulary-licenses.md
     - clinical/data-quality-profiler.md
     - clinical/valueset-ecl-expansion.md
     - clinical/code-crosswalk.md
