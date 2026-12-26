@@ -178,6 +178,99 @@ def test_explicit_rhythm_strip_is_not_an_accidental_duplicate():
     assert not report.requires_review
 
 
+def test_six_by_two_declares_limb_and_precordial_columns():
+    layout = LeadLayout.six_by_two()
+    assert (layout.rows, layout.columns) == (6, 2)
+    assert layout.expected_leads == STANDARD_LEADS
+    assert len(layout.slots) == 12
+    assert {slot.role for slot in layout.slots} == {SlotRole.PRIMARY}
+    assert {(slot.column, slot.timing_group) for slot in layout.slots} == {
+        (0, 0),
+        (1, 1),
+    }
+    # Slots are stored row by row, so each stride of two is one display column.
+    leads = [slot.lead for slot in layout.slots]
+    assert leads[0::2] == ["I", "II", "III", "aVR", "aVL", "aVF"]
+    assert leads[1::2] == ["V1", "V2", "V3", "V4", "V5", "V6"]
+
+
+@pytest.mark.parametrize("lead", STANDARD_LEADS)
+def test_three_by_four_with_rhythm_adds_one_strip_below_the_grid(lead):
+    layout = LeadLayout.three_by_four_with_rhythm(lead)
+    assert (layout.rows, layout.columns) == (4, 4)
+    assert layout.expected_leads == STANDARD_LEADS
+    assert len(layout.slots) == 13
+    assert layout.slots[:12] == LeadLayout.three_by_four().slots
+    assert layout.slots[12] == LeadSlot(
+        lead=lead, row=3, column=0, timing_group=4, role=SlotRole.RHYTHM
+    )
+    # A repeated lead in the strip is not a duplicate primary lead.
+    assert not assess(observations(layout), layout).requires_review
+
+
+def test_three_by_four_with_rhythm_defaults_to_lead_two():
+    assert (
+        LeadLayout.three_by_four_with_rhythm()
+        == LeadLayout.three_by_four_with_rhythm("II")
+    )
+
+
+def test_rhythm_strip_may_span_a_longer_window_than_the_grid():
+    layout = LeadLayout.three_by_four_with_rhythm()
+    items = list(observations(layout))
+    items[12] = replace(
+        items[12], start_seconds=0, duration_seconds=10, sample_count=5000
+    )
+    assert not assess(items, layout).requires_review
+    assert codes(assess(items[:12], layout)) == {LeadFindingCode.MISSING_SLOT}
+
+
+@pytest.mark.parametrize(
+    "preset,first,second",
+    [
+        # aVR and aVL in the limb column.
+        ("six_by_two", 6, 8),
+        # I and V1 across columns.
+        ("six_by_two", 0, 1),
+        # V1 and V2 in the grid.
+        ("three_by_four_with_rhythm", 2, 6),
+        # V6 in the grid and II in the rhythm strip.
+        ("three_by_four_with_rhythm", 11, 12),
+    ],
+)
+def test_swapped_pair_in_a_preset_requires_review(preset, first, second):
+    layout = getattr(LeadLayout, preset)()
+    items = list(observations(layout))
+    assert not assess(items, layout).requires_review
+    items[first], items[second] = (
+        replace(items[first], label=items[second].label),
+        replace(items[second], label=items[first].label),
+    )
+    report = assess(items, layout)
+    assert report.requires_review
+    assert {
+        finding.channels
+        for finding in report.findings
+        if finding.code is LeadFindingCode.WRONG_LEAD
+    } == {(first,), (second,)}
+
+
+def test_six_by_two_columns_keep_separate_time_windows():
+    layout = LeadLayout.six_by_two()
+    items = list(observations(layout))
+    items[-1] = replace(items[-1], start_seconds=0)
+    report = assess(items, layout)
+    assert codes(report) == {LeadFindingCode.TIMING_MISMATCH}
+    assert report.findings[0].channels == (1, 3, 5, 7, 9, 11)
+
+
+@pytest.mark.parametrize("lead", ["synthetic-private-label", "ii", "", None, ["II"]])
+def test_unknown_rhythm_lead_is_rejected_without_its_value(lead):
+    with pytest.raises(LeadLayoutError) as caught:
+        LeadLayout.three_by_four_with_rhythm(lead)
+    assert str(caught.value) == "invalid ECG lead layout"
+
+
 def test_expected_single_lead_does_not_require_all_twelve():
     layout = LeadLayout.digital(("II",))
     assert not assess(observations(layout), layout).requires_review

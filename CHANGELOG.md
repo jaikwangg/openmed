@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add `LeadLayout.six_by_two()` and `LeadLayout.three_by_four_with_rhythm()`
+  presets to the ECG lead layout review, so 6x2 pages and 3x4 pages with a
+  rhythm strip no longer need hand-built slots (#6017).
+
 ## [4.3.0] - 2026-12-22
 
 OpenMed 4.3 is the long-term-support line for regulated deployments that pin
