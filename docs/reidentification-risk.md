@@ -89,7 +89,24 @@ are removed before the policy canonicalizes them deterministically.
 ## Privacy models and exact semantics
 
 OpenMed does not choose a universal regulatory threshold. The caller must set
-`k` and should set `l` and `t` explicitly after expert review.
+`k` and should set `l` and `t` explicitly after expert review. The
+[References](#references) list the papers that define each model.
+
+### Thresholds
+
+HIPAA's expert-determination route sets no number. The rule requires an expert
+to determine that the risk is "very small"
+([45 CFR 164.514(b)(1)](https://www.ecfr.gov/current/title-45/section-164.514)),
+and NIST IR 8053, section 3.5.1, notes that neither the rule nor the HHS
+guidance says how to quantify that risk.
+
+The commonly used maximum-risk threshold of 0.09 comes from the European
+Medicines Agency's
+[external guidance on Policy 0070](https://www.ema.europa.eu/en/documents/regulatory-procedural-guideline/external-guidance-implementation-european-medicines-agency-policy-publication-clinical-data-medicinal-products-human-use-version-15_en.pdf)
+(EMA/90915/2016, version 1.5, 2025), which covers clinical reports released to
+the public. The figure is advisory: the guidance lets applicants justify a
+different threshold. It is not an OpenMed default, and meeting it does not
+establish that a dataset is de-identified under HIPAA or any other law.
 
 ### k-anonymity
 
@@ -119,6 +136,12 @@ Suppression removes all rows belonging to a suppressed privacy unit, and the
 privacy-unit column is removed before release output is written.
 
 ### Checking successive releases
+
+Guarantees from k-anonymity and its variants, including l-diversity and
+t-closeness, do not compose. Two releases about overlapping people can each
+meet their thresholds and still identify someone when they are combined
+([Ganta et al., 2008](https://doi.org/10.1145/1401890.1401926)). Assess the
+releases together, not one at a time.
 
 `openmed.risk.release_composition.assess_release_composition` takes two or more
 `ReleasedTable` objects with keyed unit tokens, declared QIs and an optional
@@ -191,6 +214,12 @@ For a sample profile with frequency \(f\) and reference-population frequency
   sample units.
 - **Delta-presence** is \(f/F\), also reported as maximum and mean. The
   configured maximum must be between `0` and `1`.
+- **Population uniqueness** is `population_singleton_rate`, the share of sample
+  units whose profile has \(F = 1\), so exactly one unit in the reference
+  population matches. `population_singleton_count` is the number of those
+  units. The rate is an exact count over the supplied table, not a statistical
+  estimate. Units with no match (\(F = 0\)) are not included, so read it
+  together with `unmatched_sample_unit_count`.
 
 Both thresholds are mandatory in the Python API and CLI. OpenMed does not
 silently treat `k-map = 1` or `delta-presence = 1` as an acceptable policy.
@@ -999,3 +1028,43 @@ known frequency strictly below the threshold, and 0 otherwise. The coverage
 profile counts unmatched surfaces of declared label types. A zero can
 therefore include unrecognized concepts, and `text_qi_risk` then adds the
 `unmapped_spans_excluded` limitation. Only the indicator enters scoring.
+
+## References
+
+Privacy models:
+
+- Sweeney, L. (2002). *k-Anonymity: A Model for Protecting Privacy*.
+  International Journal of Uncertainty, Fuzziness and Knowledge-Based Systems,
+  10(5), 557-570.
+  [doi:10.1142/S0218488502001648](https://doi.org/10.1142/S0218488502001648)
+- Machanavajjhala, A., Kifer, D., Gehrke, J. and Venkitasubramaniam, M. (2007).
+  *L-diversity: Privacy beyond k-anonymity*. ACM Transactions on Knowledge
+  Discovery from Data, 1(1), article 3.
+  [doi:10.1145/1217299.1217302](https://doi.org/10.1145/1217299.1217302)
+- Li, N., Li, T. and Venkatasubramanian, S. (2007). *t-Closeness: Privacy Beyond
+  k-Anonymity and l-Diversity*. IEEE 23rd International Conference on Data
+  Engineering, 106-115.
+  [doi:10.1109/ICDE.2007.367856](https://doi.org/10.1109/ICDE.2007.367856)
+- Nergiz, M. E., Atzori, M. and Clifton, C. (2007). *Hiding the presence of
+  individuals from shared databases*. ACM SIGMOD International Conference on
+  Management of Data, 665-676. Introduces delta-presence.
+  [doi:10.1145/1247480.1247554](https://doi.org/10.1145/1247480.1247554)
+- Ganta, S. R., Kasiviswanathan, S. P. and Smith, A. (2008). *Composition attacks
+  and auxiliary information in data privacy*. 14th ACM SIGKDD International
+  Conference on Knowledge Discovery and Data Mining, 265-273.
+  [doi:10.1145/1401890.1401926](https://doi.org/10.1145/1401890.1401926)
+
+Standards and regulator guidance:
+
+- NIST IR 8053 (2015). *De-Identification of Personal Information*.
+  [doi:10.6028/NIST.IR.8053](https://doi.org/10.6028/NIST.IR.8053)
+- NIST SP 800-188 (2023). *De-Identifying Government Datasets: Techniques and
+  Governance*.
+  [doi:10.6028/NIST.SP.800-188](https://doi.org/10.6028/NIST.SP.800-188)
+- ISO/IEC 20889:2018. *Privacy enhancing data de-identification terminology and
+  classification of techniques*.
+  [iso.org/standard/69373.html](https://www.iso.org/standard/69373.html)
+- European Medicines Agency (2025). *External guidance on the implementation of
+  the European Medicines Agency Policy 0070 on the publication of clinical data
+  for medicinal products for human use*, version 1.5, EMA/90915/2016.
+  [PDF](https://www.ema.europa.eu/en/documents/regulatory-procedural-guideline/external-guidance-implementation-european-medicines-agency-policy-publication-clinical-data-medicinal-products-human-use-version-15_en.pdf)
