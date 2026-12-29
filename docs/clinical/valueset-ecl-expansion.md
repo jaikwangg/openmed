@@ -96,7 +96,8 @@ quantitative = expand_valueset(
   resolved it to a name.
 - A concept with an empty part value does not match `=` or `regex`, and
   `exists` treats the part as missing.
-- A LOINC vocabulary without part metadata, such as a `VocabularyIndex`, raises
+- A LOINC vocabulary without part metadata, such as a `VocabularyIndex` or a
+  `LoincLoader` over a file with only codes and names, raises
   `ValueSetExpansionUnsupportedError` instead of returning an empty set.
 
 LOINC is free to use under the Regenstrief LOINC license. You download the

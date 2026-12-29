@@ -469,6 +469,25 @@ def test_loinc_property_filter_without_part_metadata_fails_closed() -> None:
         )
 
 
+@pytest.mark.parametrize(("op", "value"), [("=", "Qn"), ("exists", "false")])
+def test_loinc_property_filter_on_a_loader_without_axis_columns_fails_closed(
+    tmp_path: Path, op: str, value: str
+) -> None:
+    table = tmp_path / "Loinc.csv"
+    table.write_text(
+        "LOINC_NUM,LONG_COMMON_NAME\nSYN-1,Synthetic one\n", encoding="utf-8"
+    )
+
+    with pytest.raises(
+        ValueSetExpansionUnsupportedError,
+        match="require a vocabulary with LOINC part metadata",
+    ):
+        expand_valueset(
+            _loinc_valueset(("SCALE_TYP", op, value)),
+            vocabularies={LOINC_SYSTEM: LoincLoader(table)},
+        )
+
+
 def test_free_expansion_cache_is_versioned_and_reuses_snapshot_root(
     tmp_path: Path,
 ) -> None:

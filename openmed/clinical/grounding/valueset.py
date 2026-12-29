@@ -1236,11 +1236,13 @@ def _loinc_properties(concept: LexicalConcept) -> Mapping[str, str] | None:
 
     if concept.system_uri != LOINC_SYSTEM_URI or "loinc_parts" not in concept.metadata:
         return None
-    return {
+    properties = {
         name: str(concept.metadata[key])
         for name, key in _LOINC_FILTER_PROPERTIES.items()
         if concept.metadata.get(key)
     }
+    # A code/name projection has empty axes; a LOINC release row never does.
+    return properties or None
 
 
 def _object_version(value: object) -> str | None:
