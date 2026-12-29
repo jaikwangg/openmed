@@ -58,6 +58,50 @@ hierarchy operators such as `is-a` and `descendent-of`, and terminology-specific
 properties raise `ValueSetExpansionUnsupportedError` instead of guessing. Send
 those definitions to a terminology server explicitly.
 
+### Filter LOINC by part
+
+LOINC part properties are the exception. When the clause system is
+`http://loinc.org` and the vocabulary is a `LoincLoader` over your own LOINC
+release, local filters accept `COMPONENT`, `PROPERTY`, `TIME_ASPCT`, `SYSTEM`,
+`SCALE_TYP`, `METHOD_TYP` and `CLASS` with the `=`, `regex` and `exists`
+operators:
+
+```python
+from openmed.clinical.grounding import LoincLoader, expand_valueset
+
+quantitative = expand_valueset(
+    {
+        "resourceType": "ValueSet",
+        "version": "1.0.0",
+        "compose": {
+            "include": [
+                {
+                    "system": "http://loinc.org",
+                    "filter": [
+                        {"property": "SCALE_TYP", "op": "=", "value": "Qn"},
+                        {"property": "COMPONENT", "op": "regex", "value": "^Glucose"},
+                    ],
+                }
+            ]
+        },
+    },
+    vocabularies={"http://loinc.org": LoincLoader("/caller/controlled/loinc")},
+)
+```
+
+- Property names are case-sensitive. `SYSTEM` is the LOINC specimen axis, while
+  `system` is still the code system URI.
+- Values are compared, case-sensitively, with the part names in the loaded
+  release. A part number such as `LP100-1` does not match once `Part.csv` has
+  resolved it to a name.
+- A concept with an empty part value does not match `=` or `regex`, and
+  `exists` treats the part as missing.
+- A LOINC vocabulary without part metadata, such as a `VocabularyIndex`, raises
+  `ValueSetExpansionUnsupportedError` instead of returning an empty set.
+
+LOINC is free to use under the Regenstrief LOINC license. You download the
+release under that license; OpenMed does not bundle or redistribute it.
+
 ## Delegate FHIR `$expand` or ECL
 
 Supplying `endpoint` opts into an out-of-process request. A canonical URL calls

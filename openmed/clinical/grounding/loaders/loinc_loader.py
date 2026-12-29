@@ -9,6 +9,7 @@ CSV/TSV/JSONL projections suitable for synthetic offline fixtures.
 The six LOINC axes are retained on every :class:`ConceptMatch` in metadata:
 component, property, time, system, scale, and method.  Part filters are
 available for callers that need to distinguish otherwise similar lab tests.
+The LOINC class is kept beside the axes when the release table has one.
 """
 
 from __future__ import annotations
@@ -120,6 +121,7 @@ _FIELD_ALIASES = {
     "system": ("system", "systemname", "systemid", "specimensystem"),
     "scale": ("scaletyp", "scaletype", "scale", "scaleid"),
     "method": ("methodtyp", "methodtype", "method", "methodid"),
+    "class": ("class", "classname"),
     "part_number": ("partnumber", "partid", "partcode", "loincpartnumber"),
     "part_type": ("parttypename", "parttype", "axistype"),
     "part_name": ("partname", "partdisplayname", "displayname", "name"),
@@ -252,6 +254,7 @@ class _LoincRecord:
     long_common_name: str
     parts: LoincParts
     order: int
+    loinc_class: str = ""
     aliases: list[str] = field(default_factory=list)
     answer_list_ids: set[str] = field(default_factory=set)
 
@@ -723,6 +726,7 @@ def _build_release(
                 long_common_name=normalized_name,
                 parts=parts,
                 order=len(records),
+                loinc_class=_text(_first_value(row, "class")),
             )
             by_code[normalized_code] = record
             records.append(record)
@@ -839,6 +843,8 @@ def _record_metadata(
         **parts,
         "time_aspect": record.parts.time_aspect,
     }
+    if record.loinc_class:
+        metadata["class"] = record.loinc_class
     answer_lists = tuple(
         release.answer_lists[identifier].as_dict()
         for identifier in sorted(record.answer_list_ids)

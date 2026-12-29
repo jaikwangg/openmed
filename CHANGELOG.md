@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Expand local ValueSets by the LOINC properties `COMPONENT`, `PROPERTY`,
+  `TIME_ASPCT`, `SYSTEM`, `SCALE_TYP`, `METHOD_TYP` and `CLASS` with `=`,
+  `regex` and `exists` when the clause system is `http://loinc.org` and a
+  `LoincLoader` release is loaded. Other systems still raise
+  `ValueSetExpansionUnsupportedError` (#4628).
+
 ### Fixed
 
 - Return source offsets from `extract_pii(preserve_whitespace=True)` when the

@@ -11,6 +11,7 @@ import pytest
 from openmed.clinical.grounding import (
     ExpansionProvenance,
     LexicalConcept,
+    LoincLoader,
     TerminologySnapshot,
     TerminologySnapshotCache,
     ValueSetExpansionCache,
@@ -26,6 +27,7 @@ from openmed.clinical.grounding import (
 )
 
 SYSTEM = "http://human-phenotype-ontology.org"
+LOINC_SYSTEM = "http://loinc.org"
 VALUESET_URL = "https://example.org/fhir/ValueSet/selected-findings"
 
 
@@ -359,6 +361,111 @@ def test_remote_operation_outcome_raises_safe_structured_error() -> None:
             version="1",
             endpoint="https://terminology.example/fhir",
             client=client,
+        )
+
+
+def _loinc_loader(tmp_path: Path) -> LoincLoader:
+    # Invented codes and names; no LOINC content.
+    table = tmp_path / "Loinc.csv"
+    table.write_text(
+        "LOINC_NUM,LONG_COMMON_NAME,COMPONENT,PROPERTY,TIME_ASPCT,SYSTEM,"
+        "SCALE_TYP,METHOD_TYP,CLASS\n"
+        "SYN-1,Synthetic one,Synthamine,MCnc,Pt,Ser,Qn,,SYNCHEM\n"
+        "SYN-2,Synthetic two,Synthamine.free,PrThr,Pt,Urine,Ord,Strip,SYNUA\n"
+        "SYN-3,Synthetic three,Otheramine,MRat,24H,Urine,Qn,Assay,SYNCHEM\n",
+        encoding="utf-8",
+    )
+    return LoincLoader(table)
+
+
+def _loinc_valueset(
+    *filters: tuple[str, str, object], exclude: str | None = None
+) -> dict[str, Any]:
+    compose: dict[str, Any] = {
+        "include": [
+            {
+                "system": LOINC_SYSTEM,
+                "filter": [
+                    {"property": name, "op": op, "value": value}
+                    for name, op, value in filters
+                ],
+            }
+        ]
+    }
+    if exclude is not None:
+        compose["exclude"] = [{"system": LOINC_SYSTEM, "concept": [{"code": exclude}]}]
+    return {"resourceType": "ValueSet", "version": "1", "compose": compose}
+
+
+@pytest.mark.parametrize(
+    ("filters", "expected"),
+    [
+        ([("COMPONENT", "=", "Synthamine")], {"SYN-1"}),
+        ([("PROPERTY", "=", "MRat")], {"SYN-3"}),
+        ([("TIME_ASPCT", "=", "Pt")], {"SYN-1", "SYN-2"}),
+        ([("SYSTEM", "=", "Urine")], {"SYN-2", "SYN-3"}),
+        ([("SCALE_TYP", "=", "Qn")], {"SYN-1", "SYN-3"}),
+        ([("METHOD_TYP", "=", "Strip")], {"SYN-2"}),
+        ([("CLASS", "=", "SYNCHEM")], {"SYN-1", "SYN-3"}),
+        ([("METHOD_TYP", "regex", "^(Strip|Assay)$")], {"SYN-2", "SYN-3"}),
+        ([("METHOD_TYP", "exists", "true")], {"SYN-2", "SYN-3"}),
+        ([("METHOD_TYP", "exists", "false")], {"SYN-1"}),
+        ([("SCALE_TYP", "=", "Qn"), ("SYSTEM", "=", "Urine")], {"SYN-3"}),
+        ([("system", "=", LOINC_SYSTEM)], {"SYN-1", "SYN-2", "SYN-3"}),
+    ],
+)
+def test_loinc_property_filters_expand_locally(
+    tmp_path: Path, filters: list[tuple[str, str, object]], expected: set[str]
+) -> None:
+    result = expand_valueset(
+        _loinc_valueset(*filters),
+        vocabularies={LOINC_SYSTEM: _loinc_loader(tmp_path)},
+    )
+
+    assert result.members == frozenset(expected)
+
+
+def test_loinc_component_regex_combines_with_an_explicit_exclude(
+    tmp_path: Path,
+) -> None:
+    result = expand_valueset(
+        _loinc_valueset(("COMPONENT", "regex", "^Synthamine"), exclude="SYN-2"),
+        vocabularies={LOINC_SYSTEM: _loinc_loader(tmp_path)},
+    )
+
+    assert result.members == frozenset({"SYN-1"})
+
+
+def test_loinc_property_filter_on_another_system_requires_delegation() -> None:
+    valueset = _loinc_valueset(("SCALE_TYP", "=", "Qn"))
+    valueset["compose"]["include"][0]["system"] = SYSTEM
+
+    with pytest.raises(
+        ValueSetExpansionUnsupportedError,
+        match="terminology-property filters require delegation",
+    ):
+        expand_valueset(valueset, vocabularies={SYSTEM: _snapshot()})
+
+
+def test_unmapped_loinc_property_still_requires_delegation(tmp_path: Path) -> None:
+    with pytest.raises(
+        ValueSetExpansionUnsupportedError,
+        match="terminology-property filters require delegation",
+    ):
+        expand_valueset(
+            _loinc_valueset(("scale_typ", "=", "Qn")),
+            vocabularies={LOINC_SYSTEM: _loinc_loader(tmp_path)},
+        )
+
+
+def test_loinc_property_filter_without_part_metadata_fails_closed() -> None:
+    with pytest.raises(
+        ValueSetExpansionUnsupportedError,
+        match="require a vocabulary with LOINC part metadata",
+    ):
+        expand_valueset(
+            _loinc_valueset(("SCALE_TYP", "=", "Qn")),
+            vocabularies={LOINC_SYSTEM: {"Synthetic one": "SYN-1"}},
         )
 
 

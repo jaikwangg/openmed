@@ -34,6 +34,7 @@ from openmed.clinical.exporters.valueset import ValueSetSource, load_valueset
 from openmed.core.errors import LegacyRootedError
 
 from .ecl import validate_ecl_syntax
+from .loaders.loinc_loader import LOINC_SYSTEM_URI
 from .matcher import LexicalConcept
 from .registry import VocabularyLoaderRegistry
 from .restricted import RESTRICTED_SYSTEM_URIS
@@ -78,6 +79,17 @@ _SNOMED_SYSTEM_URI = RESTRICTED_SYSTEM_URIS["snomed"]
 _RESTRICTED_URIS = frozenset(
     value.rstrip("/").casefold() for value in RESTRICTED_SYSTEM_URIS.values()
 )
+# HL7 LOINC filter property -> ``LoincLoader`` metadata key. FHIR property codes
+# are case-sensitive: ``SYSTEM`` is the specimen axis, ``system`` the code system.
+_LOINC_FILTER_PROPERTIES = {
+    "COMPONENT": "component",
+    "PROPERTY": "property",
+    "TIME_ASPCT": "time",
+    "SYSTEM": "system",
+    "SCALE_TYP": "scale",
+    "METHOD_TYP": "method",
+    "CLASS": "class",
+}
 
 ExpansionSourceKind: TypeAlias = Literal["local", "valueset-url", "ecl"]
 LocalVocabulary: TypeAlias = (
@@ -509,6 +521,7 @@ class ValueSetExpansionCache:
 class _LocalConcept:
     code: str
     display: str | None = None
+    loinc_properties: Mapping[str, str] | None = field(default=None, compare=False)
 
 
 @dataclass(frozen=True)
@@ -1200,7 +1213,9 @@ def _concepts_from_term_mapping(
                     raise ValueError(
                         "loaded vocabulary concept system does not match key"
                     )
-                concept = _LocalConcept(value.code, value.display)
+                concept = _LocalConcept(
+                    value.code, value.display, _loinc_properties(value)
+                )
             elif isinstance(value, VocabConcept):
                 concept = _LocalConcept(value.code, value.preferred_term)
             elif isinstance(value, Mapping):
@@ -1214,6 +1229,18 @@ def _concepts_from_term_mapping(
                 )
             concepts[concept.code] = concept
     return tuple(sorted(concepts.values(), key=lambda item: item.code))
+
+
+def _loinc_properties(concept: LexicalConcept) -> Mapping[str, str] | None:
+    """Return non-empty LOINC filter values, or ``None`` without part metadata."""
+
+    if concept.system_uri != LOINC_SYSTEM_URI or "loinc_parts" not in concept.metadata:
+        return None
+    return {
+        name: str(concept.metadata[key])
+        for name, key in _LOINC_FILTER_PROPERTIES.items()
+        if concept.metadata.get(key)
+    }
 
 
 def _object_version(value: object) -> str | None:
@@ -1349,6 +1376,13 @@ def _local_filters_match(
             actual = system
         elif property_name == "display":
             actual = concept.display
+        elif system == LOINC_SYSTEM_URI and property_name in _LOINC_FILTER_PROPERTIES:
+            if concept.loinc_properties is None:
+                raise ValueSetExpansionUnsupportedError(
+                    "LOINC property filters require a vocabulary with LOINC part "
+                    "metadata, such as LoincLoader"
+                )
+            actual = concept.loinc_properties.get(property_name)
         else:
             raise ValueSetExpansionUnsupportedError(
                 "local hierarchy and terminology-property filters require delegation"
