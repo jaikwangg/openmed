@@ -65,6 +65,23 @@ def test_real_cross_product_all_outcomes_validates_locally(validator):
     validator.validate([])
 
 
+@pytest.mark.parametrize("modality", ["motion", "cardiac_series"])
+def test_body_signal_modality_matrix_validates_locally(validator, modality):
+    rows = capability_matrix(
+        [
+            ProviderCapabilityEnvelope(
+                "wearable", "1.0.0", (ModalityCapability(modality, ("uniform_rate",)),)
+            )
+        ],
+        [ModalityProfile("series", modality, ("uniform_rate",))],
+    )
+    payload = json.loads(render_capability_matrix_json(rows))
+    validator.validate(payload)
+    assert payload == [
+        record(provider_id="wearable", capability_version="1.0.0", profile_id="series")
+    ]
+
+
 def test_schema_fields_bounds_and_enums_track_python_records():
     schema = build_capability_matrix_schema()
     cell = schema["$defs"]["cell"]

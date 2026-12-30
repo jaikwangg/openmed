@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Provider capability declarations accept the `motion` and `cardiac_series`
+  modalities, so fall-detection, cadence and rhythm-research providers can appear
+  in the compatibility matrix. Rendered matrices and their JSON Schema are
+  unchanged (#4752).
+
 ## [4.3.0] - 2026-12-29
 
 OpenMed 4.3 is the long-term-support line for regulated deployments that pin

@@ -24,7 +24,18 @@ COMPATIBILITY_REASON_OPTIONS: Final = MappingProxyType(
 )
 _CODE = re.compile(CAPABILITY_CODE_PATTERN + r"\Z")
 _VERSION = re.compile(CAPABILITY_VERSION_PATTERN + r"\Z")
-_MODALITIES = frozenset({"image", "pdf", "dicom", "audio", "waveform", "video"})
+_MODALITIES = frozenset(
+    {
+        "image",
+        "pdf",
+        "dicom",
+        "audio",
+        "waveform",
+        "video",
+        "motion",
+        "cardiac_series",
+    }
+)
 
 
 def _code(value: object) -> str:

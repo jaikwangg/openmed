@@ -88,6 +88,59 @@ def test_json_and_markdown_golden_only_expose_five_fields():
     }
 
 
+@pytest.mark.parametrize("modality", ["motion", "cardiac_series"])
+def test_body_signal_modalities_render_in_json_and_markdown(modality):
+    rows = capability_matrix(
+        [
+            provider("audio_only", (ModalityCapability("audio", ("mono",)),)),
+            provider("wearable", (ModalityCapability(modality, ("uniform_rate",)),)),
+        ],
+        [ModalityProfile("series", modality, ("uniform_rate",))],
+    )
+    assert render_capability_matrix_json(rows) == (
+        '[{"capability_version":"1.0.0","outcome":"unsupported",'
+        '"profile_id":"series","provider_id":"audio_only",'
+        '"reasons":["modality_unsupported"]},'
+        '{"capability_version":"1.0.0","outcome":"exact","profile_id":"series",'
+        '"provider_id":"wearable","reasons":[]}]\n'
+    )
+    assert render_capability_matrix_markdown(rows) == (
+        "| Provider ID | Capability version | Profile ID | Outcome | Reasons |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        "| audio_only | 1.0.0 | series | unsupported | modality_unsupported |\n"
+        "| wearable | 1.0.0 | series | exact | - |\n"
+    )
+
+
+def test_one_provider_can_declare_every_modality():
+    modalities = (
+        "audio",
+        "cardiac_series",
+        "dicom",
+        "image",
+        "motion",
+        "pdf",
+        "video",
+        "waveform",
+    )
+    envelope = provider(
+        capabilities=tuple(ModalityCapability(item) for item in reversed(modalities))
+    )
+    assert tuple(item.modality for item in envelope.capabilities) == modalities
+
+
+@pytest.mark.parametrize(
+    "build", [ModalityCapability, lambda m: ModalityProfile("p", m)]
+)
+@pytest.mark.parametrize(
+    "modality",
+    ["Motion", "motion ", "motion_series", "cardiac", "cardiac-series", None],
+)
+def test_unknown_modalities_keep_the_existing_code(build, modality):
+    with pytest.raises(ValueError, match=r"^capability_matrix_modality_unsupported$"):
+        build(modality)
+
+
 def test_empty_matrix_has_stable_json_and_header():
     assert capability_matrix([], [profile()]) == ()
     assert render_capability_matrix_json(()) == "[]\n"

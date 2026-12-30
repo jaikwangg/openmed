@@ -55,9 +55,21 @@ validated transformation plan and rebuild the profile before inference.
 
 Cross products accept at most 100 providers and 100 profiles. Each modality
 allows 128 feature codes; supported modality codes are `image`, `pdf`, `dicom`,
-`audio`, `waveform` and `video`. Inputs are normalized into immutable declarations;
-duplicate provider IDs, profile IDs, modalities, features or rendered cells
-reject. Iterables are consumed only up to their bound plus one.
+`audio`, `waveform`, `video`, `motion` and `cardiac_series`. Inputs are normalized
+into immutable declarations; duplicate provider IDs, profile IDs, modalities,
+features or rendered cells reject. Iterables are consumed only up to their bound
+plus one.
+
+Two codes cover providers that consume body signals rather than media files:
+
+| Modality | Declared input |
+| --- | --- |
+| `motion` | Motion samples, for example for fall detection or cadence |
+| `cardiac_series` | A derived heart-rate series, for example for rhythm research |
+
+Declare a recorded signal such as an ECG as `waveform`, not `cardiac_series`.
+Neither code changes the rendered output or its JSON Schema, because matrix cells
+do not contain the modality.
 
 JSON and Markdown contain provider IDs, capability versions, profile IDs,
 outcomes and stable reasons only. Sorting is independent of declaration order.
