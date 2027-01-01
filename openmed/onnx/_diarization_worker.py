@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import importlib.metadata
+import importlib.util
 import json
 import math
 import os
 import stat
 import sys
+from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 
@@ -100,15 +103,25 @@ def _run() -> dict:
     return {"turns": turns, "runtime": "sherpa-onnx:2.0.1"}
 
 
+def _offline_worker() -> ModuleType:
+    # This file runs as a script under ``python -I``. Load the shared helpers by
+    # path: a package import would pull all of openmed.multimodal into the
+    # memory-limited worker, and would fail when openmed is not installed.
+    path = Path(__file__).parents[1] / "multimodal" / "runtime" / "offline_worker.py"
+    spec = importlib.util.spec_from_file_location("_openmed_offline_worker", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def main() -> None:
     """Suppress native diagnostics before loading dependencies or model files."""
     import resource
 
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     output = os.dup(1)
-    with open(os.devnull, "wb") as sink:
-        os.dup2(sink.fileno(), 1)
-        os.dup2(sink.fileno(), 2)
+    _offline_worker().silence_output()
     try:
         response = json.dumps(_run(), separators=(",", ":")).encode("ascii")
         if len(response) > 256 * 1024:

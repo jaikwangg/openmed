@@ -12,7 +12,6 @@ import hashlib
 import importlib.metadata
 import json
 import multiprocessing
-import os
 import platform
 import re
 import threading
@@ -197,37 +196,25 @@ def _worker(connection: Any, assets: WhisperAssets) -> None:
     # decoder. It receives only bounded PCM from its parent and local weights.
     import gc
     import resource
-    import socket
 
-    network_attempts = 0
+    from openmed.multimodal.runtime.offline_worker import (
+        block_network,
+        force_hub_offline,
+        force_offline_environment,
+        silence_output,
+    )
 
-    def offline(*_: Any, **__: Any) -> Any:
-        nonlocal network_attempts
-        network_attempts += 1
-        raise WhisperError("network_disabled")
-
-    socket.create_connection = offline
-    socket.getaddrinfo = offline
-    socket.socket.connect = offline  # type: ignore[method-assign]
-    socket.socket.connect_ex = offline  # type: ignore[method-assign]
-    os.environ["HF_HUB_OFFLINE"] = "1"
-    os.environ["TRANSFORMERS_OFFLINE"] = "1"
-    # Hub offline mode also disables its telemetry; no opt-out switch is exposed.
-    with open(os.devnull, "w") as sink:
-        os.dup2(sink.fileno(), 1)
-        os.dup2(sink.fileno(), 2)
+    network = block_network(lambda: WhisperError("network_disabled"))
+    force_offline_environment()
+    silence_output()
     try:
         assets.verify()
-        from huggingface_hub import constants as hub_constants
-
-        # A spawned main module may have imported Hub before these environment
-        # flags were set. Enforce its cached mode inside this worker as well.
-        hub_constants.HF_HUB_OFFLINE = True
+        force_hub_offline()
         import mlx.core as mx
         from mlx_whisper.load_models import load_model
 
         model = load_model(str(assets.directory), dtype=mx.float16)
-        if network_attempts:
+        if network.attempts:
             raise WhisperError("network_attempted")
         versions = {
             name: importlib.metadata.version(name)
@@ -249,8 +236,8 @@ def _worker(connection: Any, assets: WhisperAssets) -> None:
                 mx.clear_cache()
             reply["peak_rss_bytes"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
             reply["peak_device_bytes"] = mx.get_peak_memory()
-            reply["network_attempts"] = network_attempts
-            if network_attempts:
+            reply["network_attempts"] = network.attempts
+            if network.attempts:
                 raise WhisperError("network_attempted")
             payload = json.dumps(reply, allow_nan=False).encode()
             if len(payload) > _MAX_REPLY_BYTES:

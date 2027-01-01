@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Move the network block, offline flags and output silencing of the MLX Whisper
+  and diarization workers into `openmed.multimodal.runtime.offline_worker`, so
+  new audio workers can reuse them (#4745).
+
 ## [4.3.0] - 2026-12-29
 
 OpenMed 4.3 is the long-term-support line for regulated deployments that pin
