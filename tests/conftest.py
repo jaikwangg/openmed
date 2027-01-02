@@ -38,6 +38,18 @@ except ImportError:  # pragma: no cover - older pytest, e.g. some dev shells
         return _FallbackSubtests()
 
 
+# Child interpreters print the Python 3.11 notice to stderr, which many tests
+# expect to be empty. test_python_version_warning.py covers the notice itself.
+os.environ["PYTHONWARNINGS"] = ",".join(
+    filter(
+        None,
+        (
+            os.environ.get("PYTHONWARNINGS"),
+            "ignore:OpenMed 6.0 requires:FutureWarning",
+        ),
+    )
+)
+
 _PAGED_KV_SERVICE_ENV_VARS = (
     "OPENMED_SERVICE_MLX_PAGED_KV_CACHE_BUDGET",
     "OPENMED_SERVICE_MLX_PAGED_KV_CACHE_PAGE_TOKENS",

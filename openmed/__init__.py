@@ -4,11 +4,21 @@ from __future__ import annotations
 
 import logging
 import re
+import sys
 import time
+import warnings
 from importlib import import_module
 from typing import TYPE_CHECKING, Any, Dict, List, Literal, Optional, Union
 
 from .__about__ import __version__
+
+if sys.version_info[:2] == (3, 11):
+    warnings.warn(
+        "OpenMed 6.0 requires Python 3.12 or newer. To stay on Python 3.11, pin "
+        "the 4.3 LTS line: pip install 'openmed==4.3.*'",
+        FutureWarning,
+        stacklevel=2,
+    )
 
 if TYPE_CHECKING:
     from .aio import aanalyze_text, abatch, adeidentify, aextract_pii

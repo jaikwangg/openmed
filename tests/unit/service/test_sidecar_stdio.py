@@ -266,6 +266,9 @@ def test_untrusted_operation_value_is_not_copied_to_structured_logs() -> None:
 
 @pytest.mark.slow
 def test_frozen_binary_entrypoint_emits_only_structured_stderr() -> None:
+    # The entry point itself must keep import warnings off stderr.
+    environment = _subprocess_environment()
+    environment.pop("PYTHONWARNINGS", None)
     requests = "\n".join(
         (
             json.dumps({"id": "ping-entry", "operation": "ping"}),
@@ -278,7 +281,7 @@ def test_frozen_binary_entrypoint_emits_only_structured_stderr() -> None:
         input=requests,
         capture_output=True,
         text=True,
-        env=_subprocess_environment(),
+        env=environment,
         timeout=10,
         check=False,
     )

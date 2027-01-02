@@ -40,6 +40,26 @@ for security reporting and supported-version guidance.
 Nightly builds use PEP 440 development releases such as `1.9.0.devN`.
 Release candidates such as `1.9.0rc1` are reserved for pre-stable cuts.
 
+## Python 3.11 support window
+
+OpenMed 6.0 requires Python 3.12 or newer. Releases before 6.0 still run on
+Python 3.11, and the 4.3 LTS line supports it through February 29, 2028. To
+stay on Python 3.11, pin that line with `pip install "openmed==4.3.*"`.
+
+Until 6.0, `import openmed` on Python 3.11 emits one `FutureWarning`. Silence
+it with a standard filter that runs before the import:
+
+```python
+import warnings
+
+warnings.filterwarnings(
+    "ignore", message="OpenMed 6.0 requires", category=FutureWarning
+)
+import openmed
+```
+
+For commands, set `PYTHONWARNINGS="ignore:OpenMed 6.0 requires:FutureWarning"`.
+
 ## SemVer Rules
 
 - PATCH: registry or manifest refresh, new gated model surfaced, bug fix, or
